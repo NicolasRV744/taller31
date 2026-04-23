@@ -3,74 +3,64 @@ import java.util.Scanner;
 
 public class ArbolBinario {
 
-    // 🌳 Nodo (clase interna)
+    // 🌳 Nodo (Producto)
     static class Nodo {
-        int valor;
+        int codigo;
+        String nombre;
+        double precio;
         Nodo izquierdo, derecho;
 
-        public Nodo(int valor) {
-            this.valor = valor;
+        public Nodo(int codigo, String nombre, double precio) {
+            this.codigo = codigo;
+            this.nombre = nombre;
+            this.precio = precio;
             izquierdo = derecho = null;
         }
     }
 
-    // 🌳 Raíz del árbol
+    // 🌳 Raíz
     static Nodo raiz = null;
 
-    // 🔹 Insertar
-    public static Nodo insertar(Nodo nodo, int valor) {
+    // 🔹 Insertar producto
+    public static Nodo insertar(Nodo nodo, int codigo, String nombre, double precio) {
         if (nodo == null) {
-            return new Nodo(valor);
+            return new Nodo(codigo, nombre, precio);
         }
 
-        if (valor < nodo.valor) {
-            nodo.izquierdo = insertar(nodo.izquierdo, valor);
-        } else if (valor > nodo.valor) {
-            nodo.derecho = insertar(nodo.derecho, valor);
+        if (codigo < nodo.codigo) {
+            nodo.izquierdo = insertar(nodo.izquierdo, codigo, nombre, precio);
+        } else if (codigo > nodo.codigo) {
+            nodo.derecho = insertar(nodo.derecho, codigo, nombre, precio);
         }
 
         return nodo;
     }
 
-    // 🔹 Buscar
-    public static boolean buscar(Nodo nodo, int valor) {
-        if (nodo == null) return false;
+    // 🔹 Buscar producto
+    public static Nodo buscar(Nodo nodo, int codigo) {
+        if (nodo == null) return null;
 
-        if (valor == nodo.valor) return true;
+        if (codigo == nodo.codigo) return nodo;
 
-        if (valor < nodo.valor) {
-            return buscar(nodo.izquierdo, valor);
+        if (codigo < nodo.codigo) {
+            return buscar(nodo.izquierdo, codigo);
         } else {
-            return buscar(nodo.derecho, valor);
+            return buscar(nodo.derecho, codigo);
         }
     }
 
-    // 🔹 Recorridos
+    // 🔹 Mostrar productos ordenados
     public static void inorden(Nodo nodo) {
         if (nodo != null) {
             inorden(nodo.izquierdo);
-            System.out.print(nodo.valor + " ");
+            System.out.println("Codigo: " + nodo.codigo +
+                               " | Nombre: " + nodo.nombre +
+                               " | Precio: $" + nodo.precio);
             inorden(nodo.derecho);
         }
     }
 
-    public static void preorden(Nodo nodo) {
-        if (nodo != null) {
-            System.out.print(nodo.valor + " ");
-            preorden(nodo.izquierdo);
-            preorden(nodo.derecho);
-        }
-    }
-
-    public static void postorden(Nodo nodo) {
-        if (nodo != null) {
-            postorden(nodo.izquierdo);
-            postorden(nodo.derecho);
-            System.out.print(nodo.valor + " ");
-        }
-    }
-
-    // 🔹 Contar nodos
+    // 🔹 Contar productos
     public static int contar(Nodo nodo) {
         if (nodo == null) return 0;
         return 1 + contar(nodo.izquierdo) + contar(nodo.derecho);
@@ -86,52 +76,70 @@ public class ArbolBinario {
         return 1 + Math.max(izq, der);
     }
 
-    // 🔹 Mínimo
-    public static int minimo(Nodo nodo) {
+    // 🔹 Producto con código mínimo
+    public static Nodo minimo(Nodo nodo) {
         while (nodo.izquierdo != null) {
             nodo = nodo.izquierdo;
         }
-        return nodo.valor;
+        return nodo;
     }
 
-    // 🔹 Máximo
-    public static int maximo(Nodo nodo) {
+    // 🔹 Producto con código máximo
+    public static Nodo maximo(Nodo nodo) {
         while (nodo.derecho != null) {
             nodo = nodo.derecho;
         }
-        return nodo.valor;
+        return nodo;
     }
 
-    // 🚀 MAIN con menú
+    // 🚀 MAIN
     public static void main(String[] args) {
+
         Scanner sc = new Scanner(System.in);
-        int opcion, valor;
+        int opcion, codigo;
+        String nombre;
+        double precio;
 
         do {
-            System.out.println("\n--- MENU ---");
-            System.out.println("1. Insertar");
-            System.out.println("2. Buscar");
-            System.out.println("3. Inorden");
-            System.out.println("4. Preorden");
-            System.out.println("5. Postorden");
-            System.out.println("6. Contar nodos");
-            System.out.println("7. Altura");
-            System.out.println("8. Min y Max");
+            System.out.println("\n--- INVENTARIO ---");
+            System.out.println("1. Registrar producto");
+            System.out.println("2. Buscar producto");
+            System.out.println("3. Mostrar productos");
+            System.out.println("4. Total productos");
+            System.out.println("5. Altura del arbol");
+            System.out.println("6. Producto con codigo min y max");
             System.out.println("0. Salir");
             System.out.print("Opcion: ");
             opcion = sc.nextInt();
 
             switch (opcion) {
+
                 case 1:
-                    System.out.print("Valor: ");
-                    valor = sc.nextInt();
-                    raiz = insertar(raiz, valor);
+                    System.out.print("Codigo: ");
+                    codigo = sc.nextInt();
+                    sc.nextLine();
+
+                    System.out.print("Nombre: ");
+                    nombre = sc.nextLine();
+
+                    System.out.print("Precio: ");
+                    precio = sc.nextDouble();
+
+                    raiz = insertar(raiz, codigo, nombre, precio);
                     break;
 
                 case 2:
-                    System.out.print("Valor a buscar: ");
-                    valor = sc.nextInt();
-                    System.out.println(buscar(raiz, valor) ? "Encontrado" : "No encontrado");
+                    System.out.print("Codigo a buscar: ");
+                    codigo = sc.nextInt();
+
+                    Nodo encontrado = buscar(raiz, codigo);
+
+                    if (encontrado != null) {
+                        System.out.println("Producto: " + encontrado.nombre +
+                                           " | Precio: $" + encontrado.precio);
+                    } else {
+                        System.out.println("No existe");
+                    }
                     break;
 
                 case 3:
@@ -139,27 +147,22 @@ public class ArbolBinario {
                     break;
 
                 case 4:
-                    preorden(raiz);
+                    System.out.println("Total: " + contar(raiz));
                     break;
 
                 case 5:
-                    postorden(raiz);
-                    break;
-
-                case 6:
-                    System.out.println("Total nodos: " + contar(raiz));
-                    break;
-
-                case 7:
                     System.out.println("Altura: " + altura(raiz));
                     break;
 
-                case 8:
+                case 6:
                     if (raiz != null) {
-                        System.out.println("Min: " + minimo(raiz));
-                        System.out.println("Max: " + maximo(raiz));
+                        Nodo min = minimo(raiz);
+                        Nodo max = maximo(raiz);
+
+                        System.out.println("Min: " + min.codigo + " (" + min.nombre + ")");
+                        System.out.println("Max: " + max.codigo + " (" + max.nombre + ")");
                     } else {
-                        System.out.println("Arbol vacio");
+                        System.out.println("Inventario vacio");
                     }
                     break;
             }
